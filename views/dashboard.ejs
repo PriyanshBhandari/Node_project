@@ -1,0 +1,169 @@
+<div class="page-hero mb-4">
+  <div class="page-hero-icon">🍉</div>
+  <div>
+    <div class="page-hero-title">Smart Fruit Warehouse</div>
+    <div class="page-hero-sub">Live overview of inventory, stock health &amp; recent activity</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+      <div>
+        <div class="stat-label">Total Fruits</div>
+        <div class="stat-value"><%= totalFruits %></div>
+        <div class="stat-sub">varieties tracked</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-boxes"></i></div>
+      <div>
+        <div class="stat-label">Total Stock</div>
+        <div class="stat-value"><%= totalQty %></div>
+        <div class="stat-sub">units in warehouse</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-truck-front-fill"></i></div>
+      <div>
+        <div class="stat-label">Suppliers</div>
+        <div class="stat-value"><%= totalSuppliers %></div>
+        <div class="stat-sub">active vendors</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon <%= expiredCount > 0 ? 'red' : 'yellow' %>">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <div>
+        <div class="stat-label">Expiry Alerts</div>
+        <div class="stat-value"><%= expiringCount + expiredCount %></div>
+        <div class="stat-sub"><%= expiredCount %> expired · <%= expiringCount %> soon</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-bar-chart-fill"></i> Stock Overview
+        <a href="/inventory" class="ms-auto btn-link-sm">Manage →</a>
+      </div>
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr><th>Fruit</th><th>Qty</th><th>Level</th><th>Expiry</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% const emap = {Mango:'🥭',Banana:'🍌',Apple:'🍎',Watermelon:'🍉',Grapes:'🍇',Orange:'🍊'}; %>
+            <% if (fruits.length === 0) { %>
+              <tr><td colspan="5" class="text-center py-4 text-muted">No fruits in inventory.</td></tr>
+            <% } %>
+            <% fruits.forEach(f => { %>
+              <tr class="<%= f.status.row %>">
+                <td>
+                  <div class="fruit-name">
+                    <span class="fruit-emoji"><%= emap[f.name] || '🍑' %></span>
+                    <%= f.name %>
+                  </div>
+                </td>
+                <td><span class="qty-pill <%= f.qty===0?'qty-zero':'' %>"><%= f.qty %></span></td>
+                <td style="min-width:90px">
+                  <div class="mini-bar">
+                    <div class="mini-bar-fill" style="width:<%= Math.round((f.qty/maxQty)*100) %>%;
+                      background:<%= f.status.label==='Expired'?'var(--red-soft)':f.status.label==='Expiring Soon'?'var(--yellow-soft)':'var(--green-accent)' %>">
+                    </div>
+                  </div>
+                </td>
+                <td style="font-size:12.5px" class="text-mono"><%= formatDate(f.expiry_date) %></td>
+                <td><span class="<%= f.status.cls %>"><%= f.status.label %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5 d-flex flex-column gap-4">
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightning-fill"></i> Quick Actions</div>
+      <div class="card-body d-flex flex-wrap gap-2">
+        <a href="/inventory" class="btn btn-primary-custom gap-2 d-flex align-items-center">
+          <i class="bi bi-plus-circle-fill"></i> Add Fruit
+        </a>
+        <a href="/inventory" class="btn btn-primary-custom gap-2 d-flex align-items-center" style="background:var(--amber)">
+          <i class="bi bi-receipt"></i> Invoice
+        </a>
+        <a href="/suppliers" class="btn btn-primary-custom gap-2 d-flex align-items-center" style="background:#2471a3">
+          <i class="bi bi-truck-front"></i> Add Supplier
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-receipt-cutoff"></i> Recent Invoices</div>
+      <% if (recentInvoices.length === 0) { %>
+        <div class="card-body text-center py-4 text-muted">
+          <i class="bi bi-inbox" style="font-size:30px;display:block;margin-bottom:8px"></i>
+          No invoices yet
+        </div>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table class="table">
+            <thead><tr><th>Customer</th><th>Fruit</th><th>Qty</th><th>Total</th></tr></thead>
+            <tbody>
+              <% recentInvoices.forEach(inv => { %>
+                <tr>
+                  <td class="fw-600"><%= inv.customer_name %></td>
+                  <td><%= inv.fruit_name %></td>
+                  <td class="text-mono"><%= inv.qty %></td>
+                  <td style="color:var(--green-mid);font-weight:700" class="text-mono">₹<%= parseFloat(inv.total).toFixed(2) %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clock-history"></i> Recent Activity</div>
+      <% if (recentLogs.length === 0) { %>
+        <div class="card-body text-center py-4 text-muted">No activity yet.</div>
+      <% } else { %>
+        <div class="card-body p-0">
+          <ul class="activity-list">
+            <% recentLogs.forEach(log => { %>
+              <li class="activity-item">
+                <div class="activity-dot activity-<%= log.action %>"></div>
+                <div class="activity-body">
+                  <div class="activity-title">
+                    <%= log.action === 'add' ? '📦 Added' : log.action === 'reduce' ? '📉 Reduced' : log.action === 'invoice' ? '🧾 Invoiced' : '🌱 Initial' %>
+                    <strong><%= log.fruit_name %></strong>
+                    (<%= log.qty_change > 0 ? '+' : '' %><%= log.qty_change %>)
+                  </div>
+                  <div class="activity-sub">
+                    <%= log.note %> · <%= new Date(log.created_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) %>
+                  </div>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>

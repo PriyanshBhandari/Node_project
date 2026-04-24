@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> — FruitVault WMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+\n
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">🍉</span>
+    <div class="brand-text">
+      <span class="brand-name">FruitVault</span>
+      <span class="brand-sub">Warehouse System</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/"          class="nav-link-sidebar <%= title==='Dashboard' ? 'active':'' %>">
+      <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+    </a>
+    <a href="/inventory" class="nav-link-sidebar <%= title==='Inventory'  ? 'active':'' %>">
+      <i class="bi bi-boxes"></i><span>Inventory</span>
+    </a>
+    <a href="/suppliers" class="nav-link-sidebar <%= title==='Suppliers'  ? 'active':'' %>">
+      <i class="bi bi-truck-front-fill"></i><span>Suppliers</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <div class="avatar-dot"></div>
+      <div style="flex:1">
+        <div class="fw-600 small"><%= adminName %></div>
+        <div class="text-muted" style="font-size:11px">● Online</div>
+      </div>
+      <form action="/logout" method="POST" style="margin:0">
+        <button type="submit" title="Logout"
+          style="background:none;border:none;color:#f59e0b;cursor:pointer;font-size:18px;padding:4px 2px;line-height:1">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="main-wrapper">
+
+  <div class="topbar">
+    <button class="sidebar-toggle btn" id="sidebarToggle">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+    <div class="topbar-title"><%= title %></div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbarDate"></span>
+      <div class="topbar-badge"><i class="bi bi-bell"></i></div>
+    </div>
+  </div>
+
+  <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+    <div class="flash-wrap">
+      <div class="flash flash-success">
+        <i class="bi bi-check-circle-fill"></i>
+        <%= success[0] %>
+        <button class="flash-close" onclick="this.parentElement.parentElement.remove()">×</button>
+      </div>
+    </div>
+  <% } %>
+  <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+    <div class="flash-wrap">
+      <div class="flash flash-error">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <%= error[0] %>
+        <button class="flash-close" onclick="this.parentElement.parentElement.remove()">×</button>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="page-content">
+    <%- body %>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('topbarDate').textContent =
+    new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('sidebarToggle').addEventListener('click', () =>
+    document.getElementById('sidebar').classList.toggle('open'));
+  // Auto-dismiss flashes after 5s
+  setTimeout(() => {
+    document.querySelectorAll('.flash-wrap').forEach(el => el.remove());
+  }, 5000);
+</script>
+</body>
+</html>

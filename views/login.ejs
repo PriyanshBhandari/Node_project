@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login — FruitVault WMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+    }
+    .login-header {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      padding: 36px 40px 30px;
+      text-align: center;
+    }
+    .login-brand-icon { font-size: 48px; line-height: 1; margin-bottom: 10px; }
+    .login-brand-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .login-brand-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      margin-top: 4px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .login-body { padding: 36px 40px 40px; }
+    .login-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+    }
+    .login-sub {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 28px;
+    }
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #444;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+      outline: none;
+    }
+    .input-icon-wrap { position: relative; }
+    .input-icon {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #bbb;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      margin-top: 24px;
+      letter-spacing: 0.3px;
+    }
+    .btn-login:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-login:active { transform: translateY(0); }
+    .alert-error {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #dc2626;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .login-footer {
+      text-align: center;
+      padding: 16px;
+      border-top: 1px solid #f0f0f0;
+      font-size: 11.5px;
+      color: #bbb;
+    }
+    .login-footer span { color: #f59e0b; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-brand-icon">🍉</div>
+      <div class="login-brand-name">FruitVault WMS</div>
+      <div class="login-brand-sub">Warehouse Management System</div>
+    </div>
+    <div class="login-body">
+      <div class="login-title">Admin Login</div>
+      <div class="login-sub">Sign in to access the warehouse dashboard</div>
+
+      <% if (error && error.length > 0) { %>
+        <div class="alert-error">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <%= error[0] %>
+        </div>
+      <% } %>
+
+      <form action="/login" method="POST">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <div class="input-icon-wrap">
+            <input
+              type="text"
+              name="username"
+              class="form-control"
+              placeholder="Enter admin username"
+              required
+              autocomplete="username"
+            />
+            <i class="bi bi-person-fill input-icon"></i>
+          </div>
+        </div>
+        <div class="mb-1">
+          <label class="form-label">Password</label>
+          <div class="input-icon-wrap">
+            <input
+              type="password"
+              name="password"
+              id="passwordField"
+              class="form-control"
+              placeholder="Enter password"
+              required
+              autocomplete="current-password"
+            />
+            <i class="bi bi-eye-fill input-icon" id="togglePwd" onclick="togglePassword()" style="cursor:pointer"></i>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+        </button>
+      </form>
+    </div>
+    <div class="login-footer">
+      Secured admin access &nbsp;·&nbsp; <span>FruitVault WMS</span>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const field = document.getElementById('passwordField');
+      const icon  = document.getElementById('togglePwd');
+      if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'bi bi-eye-slash-fill input-icon';
+      } else {
+        field.type = 'password';
+        icon.className = 'bi bi-eye-fill input-icon';
+      }
+    }
+  </script>
+</body>
+</html>

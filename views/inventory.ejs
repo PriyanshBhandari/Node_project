@@ -1,0 +1,487 @@
+<style>
+#invoicePrintArea { display: none; }
+
+.inv-page { box-sizing: border-box; font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #1a1a1a; }
+.inv-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 7mm; }
+.inv-brand  { display: flex; align-items: center; gap: 11px; }
+.inv-brand-icon { font-size: 36px; line-height: 1; }
+.inv-brand-name { font-size: 21px; font-weight: 800; }
+.inv-brand-sub  { font-size: 11px; color: #777; margin-top: 2px; }
+.inv-title-block { text-align: right; }
+.inv-title  { font-size: 28px; font-weight: 800; color: #d97706; letter-spacing: 2px; }
+.inv-num    { font-size: 12px; color: #666; margin-top: 3px; font-weight: 600; }
+.inv-rule   { height: 3px; background: linear-gradient(90deg,#f59e0b,#d97706); border-radius: 2px; margin-bottom: 7mm; }
+.inv-meta   { display: flex; justify-content: space-between; margin-bottom: 7mm; }
+.inv-lbl    { font-size: 9.5px; font-weight: 700; color: #d97706; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 3px; }
+.inv-cust   { font-size: 19px; font-weight: 700; }
+.inv-cust-sub { font-size: 11px; color: #888; margin-top: 2px; }
+.inv-details { text-align: right; }
+.inv-drow   { display: flex; justify-content: flex-end; gap: 14px; font-size: 12.5px; margin-bottom: 4px; }
+.inv-dlab   { color: #888; }
+.inv-dval   { font-weight: 600; }
+.inv-paid   { color: #16a34a; background: #dcfce7; padding: 1px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; }
+.inv-table  { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+.inv-table thead tr { background: #1a1a1a; }
+.inv-table thead th { color: #fff; padding: 9px 13px; font-size: 11.5px; font-weight: 600; text-align: left; }
+.inv-table thead th:nth-child(3),
+.inv-table thead th:nth-child(4) { text-align: center; }
+.inv-table thead th:last-child    { text-align: right; }
+.inv-table tbody tr               { border-bottom: 1px solid #efefef; }
+.inv-table tbody td               { padding: 11px 13px; font-size: 12.5px; vertical-align: top; }
+.inv-table tbody td:nth-child(3),
+.inv-table tbody td:nth-child(4) { text-align: center; }
+.inv-table tbody td:last-child    { text-align: right; font-weight: 700; }
+.inv-totals { display: flex; justify-content: flex-end; margin-bottom: 9mm; }
+.inv-tbox   { width: 210px; border: 1px solid #e5e7eb; border-radius: 7px; overflow: hidden; }
+.inv-trow   { display: flex; justify-content: space-between; padding: 8px 13px; font-size: 12.5px; border-bottom: 1px solid #f0f0f0; }
+.inv-trow:last-child { border-bottom: none; }
+.inv-grand  { background: #1a1a1a; color: #fff; font-weight: 700; font-size: 14px; }
+.inv-footer { border-top: 1px solid #e0e0e0; padding-top: 5mm; text-align: center; }
+.inv-footer-thanks { font-size: 15px; font-weight: 700; color: #d97706; margin-bottom: 3px; }
+.inv-footer-note   { font-size: 10.5px; color: #999; line-height: 1.7; margin-bottom: 4mm; }
+.inv-footer-hr     { height: 1px; background: #e5e7eb; margin-bottom: 3mm; }
+.inv-footer-bottom { font-size: 10px; color: #bbb; }
+</style>
+
+<% if (invoice) {
+  const inv = typeof invoice === 'string' ? JSON.parse(invoice) : invoice;
+%>
+<div class="invoice-banner mb-4">
+  <div class="invoice-banner-inner">
+    <div><i class="bi bi-check-circle-fill fs-4"></i></div>
+    <div style="flex:1">
+      <div class="fw-700" style="font-size:15px">Invoice Generated Successfully!</div>
+      <div style="font-size:13px;opacity:.85;margin-top:3px">
+        Customer: <strong><%= inv.customerName %></strong> &nbsp;·&nbsp;
+        <%= inv.fruit %> &times;<%= inv.qty %> &nbsp;·&nbsp;
+        Total: <strong>₹<%= parseFloat(inv.total).toFixed(2) %></strong> &nbsp;·&nbsp;
+        Date: <%= inv.date %>
+      </div>
+    </div>
+    <button
+      onclick="printInvoice()"
+      class="btn d-flex align-items-center gap-2 fw-600"
+      style="background:#fff;color:#b45309;border:1.5px solid #f59e0b;border-radius:9px;padding:8px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">
+      <i class="bi bi-printer-fill"></i> Print Invoice
+    </button>
+  </div>
+</div>
+
+<div id="invoicePrintArea">
+  <div class="inv-page">
+
+    <div class="inv-header">
+      <div class="inv-brand">
+        <span class="inv-brand-icon">🍉</span>
+        <div>
+          <div class="inv-brand-name">FruitVault WMS</div>
+          <div class="inv-brand-sub">Warehouse Management System</div>
+        </div>
+      </div>
+      <div class="inv-title-block">
+        <div class="inv-title">INVOICE</div>
+        <div class="inv-num">#<%= inv.id ? inv.id.substring(0,8).toUpperCase() : 'N/A' %></div>
+      </div>
+    </div>
+
+    <div class="inv-rule"></div>
+
+    <div class="inv-meta">
+      <div>
+        <div class="inv-lbl">Bill To</div>
+        <div class="inv-cust"><%= inv.customerName %></div>
+        <div class="inv-cust-sub">Customer</div>
+      </div>
+      <div class="inv-details">
+        <div class="inv-drow"><span class="inv-dlab">Invoice Date:</span><span class="inv-dval"><%= inv.date %></span></div>
+        <div class="inv-drow"><span class="inv-dlab">Invoice No:</span><span class="inv-dval">#<%= inv.id ? inv.id.substring(0,8).toUpperCase() : 'N/A' %></span></div>
+        <div class="inv-drow"><span class="inv-dlab">Status:</span><span class="inv-paid">PAID</span></div>
+      </div>
+    </div>
+
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Item Description</th>
+          <th>Unit Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>
+            <strong><%= inv.fruit %></strong><br>
+            <span style="font-size:10.5px;color:#888">Fresh fruit — FruitVault inventory</span>
+          </td>
+          <td>₹<%= parseFloat(inv.priceEach).toFixed(2) %></td>
+          <td><%= inv.qty %> units</td>
+          <td>₹<%= parseFloat(inv.total).toFixed(2) %></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="inv-totals">
+      <div class="inv-tbox">
+        <div class="inv-trow"><span>Subtotal</span><span>₹<%= parseFloat(inv.total).toFixed(2) %></span></div>
+        <div class="inv-trow"><span>Tax (0%)</span><span>₹0.00</span></div>
+        <div class="inv-trow inv-grand"><span>Grand Total</span><span>₹<%= parseFloat(inv.total).toFixed(2) %></span></div>
+      </div>
+    </div>
+>
+    <div class="inv-footer">
+      <div class="inv-footer-thanks">Thank you for your business!</div>
+      <div class="inv-footer-note">
+        This invoice was generated by FruitVault Warehouse Management System.<br>
+        Goods once sold are not returnable unless defective. For queries, contact warehouse admin.
+      </div>
+      <div class="inv-footer-hr"></div>
+      <div class="inv-footer-bottom">
+        FruitVault WMS &nbsp;·&nbsp; Generated on <%= inv.date %> &nbsp;·&nbsp;
+        Invoice #<%= inv.id ? inv.id.substring(0,8).toUpperCase() : 'N/A' %>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function printInvoice() {
+  const invoiceHTML = document.getElementById('invoicePrintArea').innerHTML;
+  const printWin = window.open('', '_blank', 'width=900,height=700');
+  printWin.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invoice — FruitVault WMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+    }
+    @page { size: A4 portrait; margin: 0; }
+    .inv-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 14mm 16mm;
+      margin: 0 auto;
+      background: #fff;
+      font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+      color: #1a1a1a;
+    }
+    .inv-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 7mm; }
+    .inv-brand  { display: flex; align-items: center; gap: 11px; }
+    .inv-brand-icon { font-size: 36px; line-height: 1; }
+    .inv-brand-name { font-size: 21px; font-weight: 800; }
+    .inv-brand-sub  { font-size: 11px; color: #777; margin-top: 2px; }
+    .inv-title-block { text-align: right; }
+    .inv-title  { font-size: 28px; font-weight: 800; color: #d97706; letter-spacing: 2px; }
+    .inv-num    { font-size: 12px; color: #666; margin-top: 3px; font-weight: 600; }
+    .inv-rule   { height: 3px; background: linear-gradient(90deg,#f59e0b,#d97706); border-radius: 2px; margin-bottom: 7mm; }
+    .inv-meta   { display: flex; justify-content: space-between; margin-bottom: 7mm; }
+    .inv-lbl    { font-size: 9.5px; font-weight: 700; color: #d97706; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 3px; }
+    .inv-cust   { font-size: 19px; font-weight: 700; }
+    .inv-cust-sub { font-size: 11px; color: #888; margin-top: 2px; }
+    .inv-details { text-align: right; }
+    .inv-drow   { display: flex; justify-content: flex-end; gap: 14px; font-size: 12.5px; margin-bottom: 4px; }
+    .inv-dlab   { color: #888; }
+    .inv-dval   { font-weight: 600; }
+    .inv-paid   { color: #16a34a; background: #dcfce7; padding: 1px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; }
+    .inv-table  { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+    .inv-table thead tr { background: #1a1a1a; }
+    .inv-table thead th { color: #fff; padding: 9px 13px; font-size: 11.5px; font-weight: 600; text-align: left; }
+    .inv-table thead th:nth-child(3),
+    .inv-table thead th:nth-child(4) { text-align: center; }
+    .inv-table thead th:last-child    { text-align: right; }
+    .inv-table tbody tr               { border-bottom: 1px solid #efefef; }
+    .inv-table tbody td               { padding: 11px 13px; font-size: 12.5px; vertical-align: top; }
+    .inv-table tbody td:nth-child(3),
+    .inv-table tbody td:nth-child(4) { text-align: center; }
+    .inv-table tbody td:last-child    { text-align: right; font-weight: 700; }
+    .inv-totals { display: flex; justify-content: flex-end; margin-bottom: 9mm; }
+    .inv-tbox   { width: 210px; border: 1px solid #e5e7eb; border-radius: 7px; overflow: hidden; }
+    .inv-trow   { display: flex; justify-content: space-between; padding: 8px 13px; font-size: 12.5px; border-bottom: 1px solid #f0f0f0; }
+    .inv-trow:last-child { border-bottom: none; }
+    .inv-grand  { background: #1a1a1a; color: #fff; font-weight: 700; font-size: 14px; }
+    .inv-footer { border-top: 1px solid #e0e0e0; padding-top: 5mm; text-align: center; }
+    .inv-footer-thanks { font-size: 15px; font-weight: 700; color: #d97706; margin-bottom: 3px; }
+    .inv-footer-note   { font-size: 10.5px; color: #999; line-height: 1.7; margin-bottom: 4mm; }
+    .inv-footer-hr     { height: 1px; background: #e5e7eb; margin-bottom: 3mm; }
+    .inv-footer-bottom { font-size: 10px; color: #bbb; }
+  </style>
+</head>
+<body>
+  ${invoiceHTML}
+</body>
+</html>`);
+  printWin.document.close();
+ 
+  printWin.onload = function() {
+    setTimeout(() => {
+      printWin.focus();
+      printWin.print();
+    }, 400);
+  };
+}
+</script>
+<% } %>
+
+<div class="page-hero mb-4">
+  <div class="page-hero-icon">🍑</div>
+  <div>
+    <div class="page-hero-title">Inventory Management</div>
+    <div class="page-hero-sub">Add, edit, track stock levels &amp; generate invoices</div>
+  </div>
+  <button class="btn ms-auto d-flex align-items-center gap-2 fw-600"
+    style="background:var(--amber);color:#fff;border-radius:9px;padding:10px 18px;font-size:13.5px;border:none"
+    data-bs-toggle="modal" data-bs-target="#invoiceModal">
+    <i class="bi bi-receipt-cutoff"></i> Create Invoice
+  </button>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">
+    <i class="bi bi-<%= editFruit ? 'pencil-fill' : 'plus-circle-fill' %>"></i>
+    <%= editFruit ? 'Edit Fruit — ' + editFruit.name : 'Add New Fruit' %>
+  </div>
+  <div class="card-body">
+    <form action="/inventory/<%= editFruit ? 'update/' + editFruit.id : 'add' %>" method="POST">
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label">Fruit Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control"
+            placeholder="e.g. Mango" required maxlength="100"
+            value="<%= editFruit ? editFruit.name : '' %>"/>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label">Quantity <span class="text-danger">*</span></label>
+          <input type="number" name="qty" class="form-control"
+            placeholder="0" min="0" required
+            value="<%= editFruit ? editFruit.qty : '' %>"/>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label">Price / unit (₹) <span class="text-danger">*</span></label>
+          <input type="number" name="price" class="form-control"
+            placeholder="0.00" min="0" step="0.01" required
+            value="<%= editFruit ? editFruit.price : '' %>"/>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label">Refill Date</label>
+          <input type="date" name="refillDate" class="form-control"
+            value="<%= editFruit ? editFruit.refill_input : '' %>"/>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label">Expiry Date <span class="text-danger">*</span></label>
+          <input type="date" name="expiryDate" class="form-control" required
+            value="<%= editFruit ? editFruit.expiry_input : '' %>"/>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <button type="submit" class="btn btn-primary-custom">
+          <i class="bi bi-<%= editFruit ? 'check-lg' : 'plus-lg' %> me-1"></i>
+          <%= editFruit ? 'Update Fruit' : 'Add Fruit' %>
+        </button>
+        <% if (editFruit) { %>
+          <a href="/inventory" class="btn btn-outline-secondary" style="border-radius:8px;font-weight:600;font-size:13.5px">
+            Cancel
+          </a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <i class="bi bi-table"></i> Inventory Table
+    <span class="ms-auto badge" style="background:var(--bg);color:var(--text-muted);font-size:12px;border:1px solid var(--border)">
+      <%= fruits.length %> items
+    </span>
+  </div>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Fruit</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Refill Date</th>
+          <th>Expiry Date</th>
+          <th>Status</th>
+          <th>Adjust Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% const emap = {Mango:'🥭',Banana:'🍌',Apple:'🍎',Watermelon:'🍉',Grapes:'🍇',Orange:'🍊'}; %>
+        <% if (fruits.length === 0) { %>
+          <tr><td colspan="9" class="text-center py-4 text-muted">
+            No fruits added yet. Use the form above.
+          </td></tr>
+        <% } %>
+        <% fruits.forEach((f, i) => { %>
+          <tr class="<%= f.status.row %>">
+            <td class="text-mono" style="color:var(--text-muted);font-size:12px"><%= i+1 %></td>
+            <td>
+              <div class="fruit-name">
+                <span class="fruit-emoji"><%= emap[f.name] || '🍑' %></span>
+                <span class="fw-600"><%= f.name %></span>
+              </div>
+            </td>
+            <td>
+              <span class="qty-pill <%= f.qty===0?'qty-zero':'' %>"><%= f.qty %></span>
+            </td>
+            <td class="text-mono fw-600">₹<%= parseFloat(f.price).toFixed(2) %></td>
+            <td style="font-size:13px"><%= formatDate(f.refill_date) %></td>
+            <td style="font-size:13px"><%= formatDate(f.expiry_date) %></td>
+            <td><span class="<%= f.status.cls %>"><%= f.status.label %></span></td>
+
+            <td>
+              <form action="/inventory/stock/<%= f.id %>" method="POST" class="stock-form">
+                <input type="number" name="amount" value="1" min="1" max="9999" class="stock-input"/>
+                <button type="submit" name="action" value="add"    class="btn-sm-icon add-s" title="Add stock"><i class="bi bi-plus-lg"></i></button>
+                <button type="submit" name="action" value="reduce" class="btn-sm-icon red-s" title="Reduce stock"><i class="bi bi-dash-lg"></i></button>
+              </form>
+            </td>
+
+            <td>
+              <div class="d-flex gap-1">
+                <a href="/inventory/edit/<%= f.id %>" class="btn-sm-icon edit" title="Edit">
+                  <i class="bi bi-pencil-fill"></i>
+                </a>
+                <a href="/inventory/delete/<%= f.id %>" class="btn-sm-icon del" title="Delete"
+                  onclick="return confirm('Delete <%= f.name %>? This cannot be undone.')">
+                  <i class="bi bi-trash3-fill"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="invoiceModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-800 d-flex align-items-center gap-2">
+          <i class="bi bi-receipt-cutoff" style="color:var(--amber)"></i> Create Invoice
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/inventory/invoice" method="POST" id="invoiceForm">
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Customer Name <span class="text-danger">*</span></label>
+              <input type="text" name="customerName" id="custName" class="form-control"
+                placeholder="Enter customer name" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Select Fruit <span class="text-danger">*</span></label>
+              <select name="fruitId" id="invFruitSel" class="form-select" required onchange="calcInvoice()">
+                <option value="">— Choose a fruit —</option>
+                <% fruits.forEach(f => { %>
+                  <% if (f.qty > 0 && f.status.label !== 'Expired') { %>
+                    <option value="<%= f.id %>"
+                      data-price="<%= f.price %>"
+                      data-max="<%= f.qty %>">
+                      <%= f.name %> &nbsp;(Stock: <%= f.qty %> · ₹<%= parseFloat(f.price).toFixed(2) %>/unit)
+                    </option>
+                  <% } %>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Quantity <span class="text-danger">*</span></label>
+              <input type="number" name="invoiceQty" id="invQty" class="form-control"
+                placeholder="0" min="1" value="1" required oninput="calcInvoice()"/>
+              <div id="maxHint" style="font-size:11.5px;color:var(--text-muted);margin-top:3px"></div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Unit Price</label>
+              <input id="invPrice" class="form-control" readonly value="—"
+                style="background:var(--bg);font-weight:600"/>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Total Amount</label>
+              <input id="invTotal" class="form-control" readonly value="—"
+                style="background:var(--bg);font-weight:800;color:var(--green-mid)"/>
+            </div>
+          </div>
+
+          <div id="invPreview" style="display:none">
+            <hr/>
+            <div class="invoice-preview">
+              <div class="invoice-id mb-3">INVOICE PREVIEW · FruitVault WMS</div>
+              <div class="row">
+                <div class="col-6">
+                  <div class="inv-label">Customer</div>
+                  <div class="inv-value" id="prevCustomer">—</div>
+                  <div class="inv-label">Item</div>
+                  <div class="inv-value" id="prevFruit">—</div>
+                </div>
+                <div class="col-6 text-end">
+                  <div class="inv-label">Date</div>
+                  <div class="inv-value" id="prevDate"></div>
+                  <div class="inv-label">Total</div>
+                  <div class="inv-total" id="prevTotal">₹0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" style="border-radius:8px;font-weight:600"
+            data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-custom d-flex align-items-center gap-2"
+            style="background:var(--amber)">
+            <i class="bi bi-receipt"></i> Generate &amp; Deduct Stock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function calcInvoice() {
+  const sel = document.getElementById('invFruitSel');
+  const opt = sel.options[sel.selectedIndex];
+  const qty = parseInt(document.getElementById('invQty').value) || 0;
+
+  if (!opt || !opt.dataset.price) {
+    document.getElementById('invPrice').value = '—';
+    document.getElementById('invTotal').value = '—';
+    document.getElementById('invPreview').style.display = 'none';
+    return;
+  }
+  const price  = parseFloat(opt.dataset.price);
+  const maxQty = parseInt(opt.dataset.max);
+  const safeQty = Math.min(qty, maxQty);
+  const total  = (price * safeQty).toFixed(2);
+
+  document.getElementById('invPrice').value = '₹' + price.toFixed(2);
+  document.getElementById('invTotal').value = '₹' + total;
+  document.getElementById('maxHint').textContent = 'Available: ' + maxQty + ' units';
+
+  const cust = document.getElementById('custName').value || '—';
+  document.getElementById('prevCustomer').textContent = cust;
+  document.getElementById('prevFruit').textContent    = opt.text.split('(')[0].trim() + ' × ' + safeQty;
+  document.getElementById('prevTotal').textContent    = '₹' + total;
+  document.getElementById('prevDate').textContent     =
+    new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('invPreview').style.display = 'block';
+}
+
+document.getElementById('custName').addEventListener('input', calcInvoice);
+</script>
